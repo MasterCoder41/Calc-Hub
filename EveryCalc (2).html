@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Calc Hub</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial;
+}
+
+body {
+    background: #0f172a;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* APP WRAPPER (CENTERED) */
+.app {
+    display: flex;
+    width: 900px;
+    height: 550px;
+    background: #111827;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 250px;
+    background: #0b1220;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.logo {
+    font-size: 20px;
+    font-weight: bold;
+    color: #60a5fa;
+    margin-bottom: 15px;
+}
+
+.nav {
+    padding: 10px;
+    background: #1f2937;
+    border: none;
+    color: white;
+    border-radius: 8px;
+    cursor: pointer;
+    text-align: left;
+}
+
+.nav.active {
+    background: #3b82f6;
+}
+
+/* MAIN AREA */
+.main {
+    flex: 1;
+    padding: 25px;
+    overflow-y: auto;
+}
+
+.card {
+    background: #0f172a;
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid #334155;
+}
+
+h2 {
+    margin-bottom: 15px;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: #111827;
+    color: white;
+}
+
+button {
+    padding: 10px;
+    background: #3b82f6;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+}
+
+.result {
+    margin-top: 15px;
+    padding: 10px;
+    background: #111827;
+    border-radius: 8px;
+    border: 1px solid #334155;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <div class="logo">⚡ Calc Hub</div>
+
+        <button class="nav active" onclick="switchCalc('gpa')">GPA Calculator</button>
+        <button class="nav" onclick="switchCalc('loan')">Loan Calculator</button>
+        <button class="nav" onclick="switchCalc('calorie')">Calorie Calculator</button>
+        <button class="nav" onclick="switchCalc('bmi')">BMI Calculator</button>
+        <button class="nav" onclick="switchCalc('budget')">Budget Calculator</button>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+        <div id="appContent"></div>
+    </div>
+
+</div>
+
+<script>
+
+let current = "gpa";
+
+function switchCalc(type) {
+    current = type;
+
+    document.querySelectorAll(".nav").forEach(b => b.classList.remove("active"));
+    event.target.classList.add("active");
+
+    render();
+}
+
+function render() {
+
+    let html = "";
+
+    if (current === "gpa") {
+        html = `
+        <div class="card">
+            <h2>GPA Calculator</h2>
+            <input id="grades" placeholder="90,85,88">
+            <button onclick="calcGPA()">Calculate</button>
+            <div class="result" id="result"></div>
+        </div>`;
+    }
+
+    if (current === "loan") {
+        html = `
+        <div class="card">
+            <h2>Loan Calculator</h2>
+            <input id="amount" placeholder="Loan Amount">
+            <input id="rate" placeholder="Interest %">
+            <input id="years" placeholder="Years">
+            <button onclick="calcLoan()">Calculate</button>
+            <div class="result" id="result"></div>
+        </div>`;
+    }
+
+    if (current === "calorie") {
+        html = `
+        <div class="card">
+            <h2>Calorie Calculator</h2>
+            <input id="weight" placeholder="Weight (kg)">
+            <input id="height" placeholder="Height (cm)">
+            <input id="age" placeholder="Age">
+            <button onclick="calcCalorie()">Calculate</button>
+            <div class="result" id="result"></div>
+        </div>`;
+    }
+
+    if (current === "bmi") {
+        html = `
+        <div class="card">
+            <h2>BMI Calculator</h2>
+            <input id="weight" placeholder="Weight (kg)">
+            <input id="height" placeholder="Height (cm)">
+            <button onclick="calcBMI()">Calculate</button>
+            <div class="result" id="result"></div>
+        </div>`;
+    }
+
+    if (current === "budget") {
+        html = `
+        <div class="card">
+            <h2>Budget Calculator</h2>
+            <input id="income" placeholder="Monthly Income">
+            <input id="expenses" placeholder="Monthly Expenses">
+            <button onclick="calcBudget()">Calculate</button>
+            <div class="result" id="result"></div>
+        </div>`;
+    }
+
+    document.getElementById("appContent").innerHTML = html;
+}
+
+/* CALCULATIONS */
+
+function calcGPA() {
+    let g = document.getElementById("grades").value.split(",").map(Number);
+    let avg = g.reduce((a,b)=>a+b,0)/g.length;
+    document.getElementById("result").innerText = "GPA: " + (avg/25).toFixed(2);
+}
+
+function calcLoan() {
+    let P = +document.getElementById("amount").value;
+    let r = +document.getElementById("rate").value/100/12;
+    let n = +document.getElementById("years").value*12;
+
+    let m = (P*r)/(1-Math.pow(1+r,-n));
+    document.getElementById("result").innerText =
+    "Monthly Payment: $" + m.toFixed(2);
+}
+
+function calcCalorie() {
+    let w = +document.getElementById("weight").value;
+    let h = +document.getElementById("height").value;
+    let a = +document.getElementById("age").value;
+
+    let bmr = 10*w + 6.25*h - 5*a + 5;
+
+    document.getElementById("result").innerText =
+    "Calories/day: " + Math.round(bmr);
+}
+
+function calcBMI() {
+    let w = +document.getElementById("weight").value;
+    let h = +document.getElementById("height").value/100;
+
+    let bmi = w/(h*h);
+
+    document.getElementById("result").innerText =
+    "BMI: " + bmi.toFixed(2);
+}
+
+function calcBudget() {
+    let income = +document.getElementById("income").value;
+    let expenses = +document.getElementById("expenses").value;
+
+    let left = income - expenses;
+
+    document.getElementById("result").innerText =
+    "Leftover: $" + left;
+}
+
+render();
+
+</script>
+
+</body>
+</html>
